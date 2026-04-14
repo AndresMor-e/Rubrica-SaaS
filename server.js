@@ -11,8 +11,8 @@ app.use(express.static(path.join(__dirname)));
 
 // ─── SUPABASE ───────────────────────────────────────────
 const supabase = createClient(
-  process.env.SUPABASE_URL,     // ej: https://xxxx.supabase.co
-  process.env.SUPABASE_KEY      // anon key o service role key
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_KEY
 );
 
 // ─── MODELO 1: usuarios ──────────────────────────────────

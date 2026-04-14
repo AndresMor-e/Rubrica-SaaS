@@ -38,7 +38,6 @@ body {
   overflow: hidden;
 }
 
-/* ── BACKGROUND MESH ── */
 body::before {
   content: '';
   position: fixed;
@@ -50,7 +49,7 @@ body::before {
   z-index: 0;
 }
 
-/* ── LOGIN SCREEN ── */
+/* ── LOGIN ── */
 #login-screen {
   position: fixed;
   inset: 0;
@@ -258,7 +257,6 @@ body::before {
   height: 7px;
   background: var(--green);
   border-radius: 50%;
-  margin-left: auto;
   box-shadow: 0 0 6px var(--green);
   animation: pulse 2s infinite;
 }
@@ -296,6 +294,7 @@ body::before {
   cursor: pointer;
   transition: background 0.15s;
   margin-bottom: 2px;
+  position: relative;
 }
 
 .usuario-item:hover { background: var(--bg-hover); }
@@ -317,88 +316,154 @@ body::before {
   align-items: center;
   justify-content: center;
   font-size: 14px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
-.usuario-item.activo .usuario-avatar {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
 .usuario-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ── CHAT AREA ── */
+/* Botón eliminar usuario (admin) */
+.btn-del-usuario {
+  display: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #ff5e5e18;
+  border: 1px solid #ff5e5e44;
+  color: #ff5e5e;
+  font-size: 12px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.usuario-item:hover .btn-del-usuario { display: flex; }
+.btn-del-usuario:hover { background: #ff5e5e33; }
+
+/* ── CHAT ── */
 #chat {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: var(--bg-deep);
-  overflow: hidden;
+  min-width: 0;
 }
 
 #chat-header {
   padding: 16px 24px;
-  background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  background: var(--bg-panel);
+  flex-shrink: 0;
 }
 
 .chat-header-avatar {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), #9b8fff);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
-.chat-header-info {}
-
 .chat-header-name {
-  font-weight: 600;
   font-size: 15px;
+  font-weight: 600;
 }
 
 .chat-header-status {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--green);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
-/* ── MESSAGES ── */
 #mensajes {
   flex: 1;
-  padding: 24px;
   overflow-y: auto;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
 }
 
 #mensajes::-webkit-scrollbar { width: 4px; }
+#mensajes::-webkit-scrollbar-track { background: transparent; }
 #mensajes::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
 
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.empty-icon { font-size: 40px; opacity: 0.5; }
+.empty-text { font-size: 14px; }
+
+/* ── MENSAJES ── */
 .mensaje-wrapper {
   display: flex;
   flex-direction: column;
-  animation: msgIn 0.25s cubic-bezier(0.16,1,0.3,1);
+  max-width: 65%;
+  margin-bottom: 6px;
+  position: relative;
 }
 
-@keyframes msgIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+.mensaje-wrapper.mio {
+  align-self: flex-end;
+  align-items: flex-end;
 }
 
-.mensaje-wrapper.mio { align-items: flex-end; }
-.mensaje-wrapper.otro { align-items: flex-start; }
+.mensaje-wrapper.otro {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+/* botón borrar flota sobre la burbuja */
+.btn-del-msg {
+  position: absolute;
+  top: -6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  background: #ff5e5e;
+  border: none;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  line-height: 1;
+}
+
+.mensaje-wrapper.mio .btn-del-msg  { right: -8px; }
+.mensaje-wrapper.otro .btn-del-msg { left: -8px; }
+
+.mensaje-wrapper:hover .btn-del-msg { opacity: 1; }
 
 .mensaje-sender {
   font-size: 11px;
@@ -408,22 +473,23 @@ body::before {
   padding: 0 4px;
 }
 
+.mensaje-wrapper.mio .mensaje-sender { display: none; }
+
 .mensaje-burbuja {
-  max-width: 60%;
-  padding: 12px 16px;
-  border-radius: 16px;
+  padding: 10px 14px;
+  border-radius: 18px;
   font-size: 14px;
   line-height: 1.5;
   word-break: break-word;
 }
 
-.mio .mensaje-burbuja {
+.mensaje-wrapper.mio .mensaje-burbuja {
   background: var(--accent);
   color: white;
   border-bottom-right-radius: 4px;
 }
 
-.otro .mensaje-burbuja {
+.mensaje-wrapper.otro .mensaje-burbuja {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   color: var(--text-primary);
@@ -437,38 +503,20 @@ body::before {
   padding: 0 4px;
 }
 
-.empty-state {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  gap: 12px;
-}
-
-.empty-icon {
-  font-size: 48px;
-  opacity: 0.3;
-}
-
-.empty-text {
-  font-size: 14px;
-}
-
-/* ── INPUT AREA ── */
+/* ── INPUT ── */
 #input-area {
-  padding: 16px 20px;
-  background: var(--bg-panel);
+  padding: 16px 24px;
   border-top: 1px solid var(--border);
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
+  background: var(--bg-panel);
+  flex-shrink: 0;
 }
 
 #mensaje {
   flex: 1;
-  padding: 13px 18px;
+  padding: 12px 18px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 24px;
@@ -511,7 +559,7 @@ body::before {
   fill: white;
 }
 
-
+/* ── TOAST ── */
 .toast {
   position: fixed;
   bottom: 24px;
@@ -528,11 +576,85 @@ body::before {
   animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
 }
 
-.toast.error { border-left-color: #ff5e5e; }
+.toast.error   { border-left-color: #ff5e5e; }
 .toast.success { border-left-color: var(--green); }
 
-@keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes toastOut { to { opacity: 0; transform: translateX(20px); } }
+@keyframes toastIn  { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { to   { opacity: 0; transform: translateX(20px); } }
+
+/* ── MODAL CONFIRMACIÓN ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 32px 28px;
+  width: 320px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.modal-icon { font-size: 36px; margin-bottom: 12px; }
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.modal-desc  { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+.modal-actions { display: flex; gap: 10px; }
+
+.btn-modal-cancel {
+  flex: 1;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-modal-cancel:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-modal-confirm {
+  flex: 1;
+  padding: 11px;
+  background: #ff5e5e;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-modal-confirm:hover { background: #e84545; }
+
+/* Badge admin */
+.admin-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--accent), #9b8fff);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
 </style>
 </head>
 <body>
@@ -542,14 +664,12 @@ body::before {
   <div class="login-card">
     <div class="login-logo">Chat</div>
     <div class="login-tagline">Mensajería en tiempo real</div>
-
     <div class="input-group">
       <input id="user" placeholder="Nombre de usuario" autocomplete="off">
     </div>
     <div class="input-group">
       <input id="pass" type="password" placeholder="Contraseña">
     </div>
-
     <button class="btn-primary" onclick="login()">Iniciar sesión</button>
     <div class="login-divider">¿No tienes cuenta?</div>
     <button class="btn-secondary" onclick="registro()">Crear cuenta</button>
@@ -565,11 +685,10 @@ body::before {
       <div class="app-brand">Chat</div>
       <div class="user-badge">
         <div class="avatar" id="avatar-letter">?</div>
-        <div class="user-badge-name" id="usuario">—</div>
-        <div class="online-dot"></div>
-        <button class="btn-logout" onclick="cerrarSesion()" title="Cerrar sesión">
-          ⏻
-        </button>
+        <div class="user-badge-name" id="usuario-label">—</div>
+        <span id="admin-badge-el" class="admin-badge" style="display:none;">admin</span>
+        <div class="online-dot" style="margin-left:auto;"></div>
+        <button class="btn-logout" onclick="cerrarSesion()" title="Cerrar sesión">⏻</button>
       </div>
     </div>
     <div class="sidebar-section-title">Canales</div>
@@ -607,23 +726,32 @@ body::before {
 
 <script>
 // ── CONFIG SUPABASE ──
-const SUPABASE_URL = "https://tzalcntdwgxzgqiqytug.supabase.co";       
-const SUPABASE_KEY = "sb_publishable_7pnkUiErTGUH5PP7ukio2g_DObLdpCS";  
+const SUPABASE_URL = "https://tzalcntdwgxzgqiqytug.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7pnkUiErTGUH5PP7ukio2g_DObLdpCS";
 
-const sb = (path, opts = {}) =>
-  fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+const ADMIN = "admin"; // nombre de usuario del admin
+
+const sb = (path, opts = {}) => {
+  const method = (opts.method || "GET").toUpperCase();
+  const prefer = method === "DELETE" ? {} : { "Prefer": "return=representation" };
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     headers: {
       "apikey": SUPABASE_KEY,
       "Authorization": `Bearer ${SUPABASE_KEY}`,
       "Content-Type": "application/json",
-      "Prefer": "return=representation",
+      ...prefer,
       ...opts.headers
     },
     ...opts
   });
+};
 
 let usuarioActual = "";
 let chatActual = null;
+
+// Cache anti-titilado
+let ultimoHash = "";
+let estaAlFondo = true;
 
 // ── TOAST ──
 function toast(msg, type = "info") {
@@ -632,6 +760,26 @@ function toast(msg, type = "info") {
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3000);
+}
+
+// ── MODAL CONFIRMACIÓN ──
+function confirmar(titulo, desc, onOk) {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-title">${titulo}</div>
+      <div class="modal-desc">${desc}</div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" id="mc">Cancelar</button>
+        <button class="btn-modal-confirm" id="mo">Eliminar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#mc").onclick = () => overlay.remove();
+  overlay.querySelector("#mo").onclick = () => { overlay.remove(); onOk(); };
+  overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
 }
 
 // ── LOGIN ──
@@ -646,8 +794,12 @@ async function login() {
   if (!data.length) return toast("Credenciales incorrectas", "error");
 
   usuarioActual = username;
-  document.getElementById("usuario").innerText = username;
+  document.getElementById("usuario-label").innerText = username;
   document.getElementById("avatar-letter").innerText = username[0].toUpperCase();
+
+  // Mostrar badge si es admin
+  document.getElementById("admin-badge-el").style.display = username === ADMIN ? "inline-block" : "none";
+
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("app").style.display = "flex";
   toast("¡Bienvenido, " + username + "!", "success");
@@ -686,43 +838,57 @@ async function cargarUsuarios() {
   data.forEach(u => {
     if (u.username === usuarioActual) return;
     const initial = u.username[0].toUpperCase();
-    cont.innerHTML += `
-      <div class="usuario-item" onclick="abrirChat('${u.username}', this)">
-        <div class="usuario-avatar">${initial}</div>
-        <span class="usuario-name">${u.username}</span>
-      </div>
+    const esAdmin = usuarioActual === ADMIN;
+
+    const div = document.createElement("div");
+    div.className = "usuario-item";
+    div.innerHTML = `
+      <div class="usuario-avatar">${initial}</div>
+      <span class="usuario-name">${u.username}</span>
+      ${esAdmin ? `<button class="btn-del-usuario" title="Eliminar usuario" onclick="eliminarUsuario('${u.username}', event)">✕</button>` : ""}
     `;
+    div.querySelector(".usuario-avatar, .usuario-name") // click en nombre/avatar abre chat
+    div.onclick = (e) => {
+      if (e.target.classList.contains("btn-del-usuario")) return;
+      abrirChat(u.username, div);
+    };
+    cont.appendChild(div);
   });
 }
 
 // ── ABRIR CHAT ──
 function abrirChat(usuario, elem) {
   chatActual = usuario;
+  ultimoHash = ""; // forzar re-render al cambiar de chat
+
+  // Limpiar input y contenedor de mensajes al cambiar de chat
+  document.getElementById("mensaje").value = "";
+  document.getElementById("mensajes").innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">💬</div>
+      <div class="empty-text">Cargando mensajes...</div>
+    </div>`;
 
   document.querySelectorAll(".usuario-item").forEach(u => u.classList.remove("activo"));
   if (elem) elem.classList.add("activo");
   else document.getElementById("global-btn")?.classList.add("activo");
 
-  const icon = usuario ? usuario[0].toUpperCase() : "🌍";
+  const icon  = usuario ? usuario[0].toUpperCase() : "🌍";
   const nombre = usuario ? "Chat con " + usuario : "Chat Global";
-  document.getElementById("chat-icon").innerText = icon;
+  document.getElementById("chat-icon").innerText  = icon;
   document.getElementById("chat-nombre").innerText = nombre;
 
   cargarMensajes();
 }
 
-// ── CARGAR MENSAJES ──
-async function cargarMensajes() {
-  let query;
-  if (chatActual) {
-    query = `mensajes?or=(and(de.eq.${usuarioActual},para.eq.${chatActual}),and(de.eq.${chatActual},para.eq.${usuarioActual}))&order=created_at.asc`;
-  } else {
-    query = `mensajes?para=is.null&order=created_at.asc`;
-  }
+// ── HASH LIGERO ANTI-TITILADO ──
+function hashMensajes(arr) {
+  // Concatenar ids + conteo — suficiente para detectar cambios
+  return arr.map(m => m.id + m.mensaje).join("|");
+}
 
-  const res = await sb(query);
-  const data = await res.json();
-
+// ── RENDER MENSAJES ──
+function renderMensajes(data) {
   const cont = document.getElementById("mensajes");
 
   if (!data.length) {
@@ -734,19 +900,61 @@ async function cargarMensajes() {
     return;
   }
 
+  // Detectar si el usuario ya estaba al fondo antes de actualizar
+  const distanciaAlFondo = cont.scrollHeight - cont.scrollTop - cont.clientHeight;
+  estaAlFondo = distanciaAlFondo < 60;
+
   cont.innerHTML = "";
   data.forEach(m => {
-    const tipo = m.de === usuarioActual ? "mio" : "otro";
-    const hora = new Date(m.created_at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
-    cont.innerHTML += `
-      <div class="mensaje-wrapper ${tipo}">
-        <div class="mensaje-sender">${m.de}</div>
-        <div class="mensaje-burbuja">${m.mensaje}</div>
-        <div class="mensaje-time">${hora}</div>
-      </div>
+    const esMio   = m.de === usuarioActual;
+    const esAdmin = usuarioActual === ADMIN;
+    const tipo    = esMio ? "mio" : "otro";
+    const hora    = new Date(m.created_at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+
+    // Mostrar botón borrar: si es mi mensaje O si soy admin
+    const puedeBorrar = esMio || esAdmin;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = `mensaje-wrapper ${tipo}`;
+    wrapper.dataset.id = m.id;
+    wrapper.innerHTML = `
+      ${puedeBorrar ? `<button class="btn-del-msg" title="Eliminar mensaje" onclick="eliminarMensaje('${m.id}')">✕</button>` : ""}
+      ${!esMio ? `<div class="mensaje-sender">${m.de}</div>` : ""}
+      <div class="mensaje-burbuja">${escHtml(m.mensaje)}</div>
+      <div class="mensaje-time">${hora}</div>
     `;
+    cont.appendChild(wrapper);
   });
-  cont.scrollTop = cont.scrollHeight;
+
+  // Solo hacer scroll si ya estaba al fondo
+  if (estaAlFondo) {
+    cont.scrollTop = cont.scrollHeight;
+  }
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// ── CARGAR MENSAJES (sin titilado) ──
+async function cargarMensajes() {
+  let query;
+  if (chatActual) {
+    query = `mensajes?or=(and(de.eq.${usuarioActual},para.eq.${chatActual}),and(de.eq.${chatActual},para.eq.${usuarioActual}))&order=created_at.asc`;
+  } else {
+    query = `mensajes?para=is.null&order=created_at.asc`;
+  }
+
+  const res  = await sb(query);
+  const data = await res.json();
+
+  if (!Array.isArray(data)) return; // error silencioso
+
+  const nuevoHash = hashMensajes(data);
+  if (nuevoHash === ultimoHash) return; // nada cambió → no tocar el DOM
+  ultimoHash = nuevoHash;
+
+  renderMensajes(data);
 }
 
 // ── ENVIAR ──
@@ -754,19 +962,74 @@ async function enviar() {
   const texto = document.getElementById("mensaje").value.trim();
   if (!texto) return;
 
+  document.getElementById("mensaje").value = "";
+  estaAlFondo = true; // al enviar, queremos bajar al final
+
   await sb("mensajes", {
     method: "POST",
     body: JSON.stringify({ de: usuarioActual, para: chatActual || null, mensaje: texto })
   });
 
-  document.getElementById("mensaje").value = "";
+  ultimoHash = ""; // forzar re-render inmediato
   cargarMensajes();
+}
+
+// ── ELIMINAR MENSAJE ──
+async function eliminarMensaje(id) {
+  confirmar(
+    "¿Eliminar mensaje?",
+    "Esta acción no se puede deshacer.",
+    async () => {
+      const res = await sb(`mensajes?id=eq.${id}`, { method: "DELETE" });
+
+      // Supabase DELETE devuelve 204 (no content) cuando sale bien
+      if (res.status === 204 || res.ok) {
+        // Borrar el nodo del DOM de inmediato sin esperar el polling
+        const nodo = document.querySelector(`[data-id="${id}"]`);
+        if (nodo) nodo.remove();
+        ultimoHash = ""; // forzar re-render en el próximo polling
+        toast("Mensaje eliminado", "success");
+      } else {
+        toast("No se pudo eliminar", "error");
+      }
+    }
+  );
+}
+
+// ── ELIMINAR USUARIO (admin) ──
+async function eliminarUsuario(username, event) {
+  event.stopPropagation();
+  confirmar(
+    `¿Eliminar a "${username}"?`,
+    "Se eliminarán también todos sus mensajes.",
+    async () => {
+      if (usuarioActual !== ADMIN) return toast("Solo el admin puede hacer esto", "error");
+
+      // Borrar mensajes enviados y recibidos del usuario
+      await sb(`mensajes?de=eq.${username}`, { method: "DELETE" });
+      await sb(`mensajes?para=eq.${username}`, { method: "DELETE" });
+
+      // Borrar el usuario
+      const res = await sb(`usuarios?username=eq.${username}`, { method: "DELETE" });
+
+      if (res.ok) {
+        toast(`Usuario "${username}" eliminado`, "success");
+        if (chatActual === username) abrirChat(null, null);
+        cargarUsuarios();
+        ultimoHash = "";
+        cargarMensajes();
+      } else {
+        toast("No se pudo eliminar el usuario", "error");
+      }
+    }
+  );
 }
 
 // ── CERRAR SESIÓN ──
 function cerrarSesion() {
   usuarioActual = "";
   chatActual = null;
+  ultimoHash = "";
   document.getElementById("app").style.display = "none";
   document.getElementById("login-screen").style.display = "flex";
   document.getElementById("user").value = "";
@@ -783,6 +1046,7 @@ document.getElementById("mensaje").addEventListener("keypress", e => {
   if (e.key === "Enter") enviar();
 });
 
+// Polling cada 2s — sin titilado gracias al hash
 setInterval(() => {
   if (usuarioActual) cargarMensajes();
 }, 2000);
